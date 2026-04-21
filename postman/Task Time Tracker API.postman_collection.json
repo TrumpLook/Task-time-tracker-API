@@ -1,0 +1,221 @@
+{
+  "info": {
+    "_postman_id": "c14b56df-2df2-4d13-bd76-2ab1e9bc8d12",
+    "name": "Task Time Tracker API",
+    "description": "Коллекция для проверки REST API сервиса учета рабочего времени.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bearerToken",
+      "value": "PASTE_JWT_TOKEN_HERE"
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "timeRecordId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('taskId', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Реализовать API задач\",\n  \"description\": \"Создать DTO, сервисы и контроллеры\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks"
+              ]
+            },
+            "description": "Создает новую задачу и сохраняет ее id в переменную коллекции {{taskId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Task By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}"
+              ]
+            },
+            "description": "Возвращает информацию о задаче по идентификатору."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Task Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tasks/{{taskId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tasks",
+                "{{taskId}}",
+                "status"
+              ]
+            },
+            "description": "Изменяет статус задачи."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Time Records",
+      "item": [
+        {
+          "name": "Create Time Record",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var json = pm.response.json();",
+                  "if (json.id) {",
+                  "    pm.collectionVariables.set('timeRecordId', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": 101,\n  \"taskId\": {{taskId}},\n  \"startTime\": \"2026-04-21T09:00:00\",\n  \"endTime\": \"2026-04-21T11:30:00\",\n  \"description\": \"Реализованы DTO, валидация и контроллеры\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/time-records",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "time-records"
+              ]
+            },
+            "description": "Создает запись времени по задаче из переменной {{taskId}} и сохраняет id в {{timeRecordId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Time Records By Employee And Period",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/time-records?employeeId=101&periodStart=2026-04-01T00:00:00&periodEnd=2026-04-30T23:59:59",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "time-records"
+              ],
+              "query": [
+                {
+                  "key": "employeeId",
+                  "value": "101"
+                },
+                {
+                  "key": "periodStart",
+                  "value": "2026-04-01T00:00:00"
+                },
+                {
+                  "key": "periodEnd",
+                  "value": "2026-04-30T23:59:59"
+                }
+              ]
+            },
+            "description": "Возвращает записи времени сотрудника за указанный период."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
